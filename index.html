@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#11111c" />
+    <meta
+      name="description"
+      content="A cozy, private C++ playground. Write, compile and run C++ with input.txt and output.txt right in your browser."
+    />
+    <link rel="icon" href="/mochi.svg" type="image/svg+xml" />
+    <title>Mochi IDE · C++ Playground</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>
+        <img width="43" height="38" src="/mochi.svg" alt="" /><span>Mochi <b>IDE</b></span>
+      </h1>
+      <div class="toolbar">
+        <div class="picker">
+          <button
+            id="standard"
+            class="select"
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-label="C++ standard"
+          >
+            <span id="standard-name">C++17</span><i data-icon="chevron-down"></i>
+          </button>
+          <div id="versions" class="popover" hidden>
+            <small>Clang 22 · WebAssembly</small>
+            <button data-std="17">C++17<i data-icon="check"></i></button>
+            <button data-std="20">C++20<i data-icon="check"></i></button>
+            <button data-std="23">C++23<i data-icon="check"></i></button>
+          </div>
+        </div>
+        <button id="run" class="primary">
+          <i data-icon="play"></i><span>Run</span><kbd>Ctrl <i data-icon="corner-down-left"></i></kbd>
+        </button>
+        <span class="divider"></span>
+        <button class="icon" data-open="shortcuts" aria-label="Keyboard shortcuts">
+          <i data-icon="keyboard"></i>
+        </button>
+        <button class="icon" id="theme" aria-label="Light theme"><i data-icon="sun"></i></button>
+        <button class="icon" data-open="settings" aria-label="Settings">
+          <i data-icon="settings"></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="panel source" aria-label="C++ editor">
+        <div class="bar">
+          <div id="tabs"></div>
+          <button class="icon" id="new" aria-label="New file"><i data-icon="plus"></i></button>
+          <div class="tools">
+            <button class="icon" id="format" aria-label="Format code">
+              <i data-icon="wand-sparkles"></i>
+            </button>
+            <button class="icon" data-copy="code" aria-label="Copy code">
+              <i data-icon="copy"></i>
+            </button>
+            <button class="icon" data-download="code" aria-label="Download C++ file">
+              <i data-icon="download"></i>
+            </button>
+            <span class="divider"></span>
+            <button class="icon" id="expand" aria-label="Focus mode">
+              <i data-icon="maximize"></i>
+            </button>
+          </div>
+        </div>
+        <div id="editor" class="edit">
+          <canvas width="300" height="73" id="landscape" aria-hidden="true"></canvas>
+        </div>
+        <div class="status">
+          <span id="pos">Ln 1, Col 1</span>
+          <button id="spaces" data-open="settings">Spaces: 4</button>
+          <span>UTF-8</span>
+          <span id="saved"><i data-icon="cloud-check"></i> <span>Saved</span></span>
+        </div>
+      </section>
+      <div
+        class="grip horizontal"
+        role="separator"
+        aria-label="Resize editor"
+        aria-orientation="vertical"
+        tabindex="0"
+      ></div>
+      <aside>
+        <section class="panel input" aria-label="Input">
+          <div class="bar">
+            <h2><i data-icon="log-in"></i>input.txt</h2>
+            <div class="tools">
+              <button class="icon" id="upload" aria-label="Load input file">
+                <i data-icon="upload"></i>
+              </button>
+              <button class="icon" data-copy="input" aria-label="Copy input">
+                <i data-icon="copy"></i>
+              </button>
+              <button class="icon" data-download="input" aria-label="Download input.txt">
+                <i data-icon="download"></i>
+              </button>
+              <button class="icon" id="clear-input" aria-label="Clear input">
+                <i data-icon="trash-2"></i>
+              </button>
+              <input hidden type="file" id="input-file" accept="text/*,.in,.txt,.csv" />
+            </div>
+          </div>
+          <div id="input" class="edit"></div>
+        </section>
+        <div
+          class="grip vertical"
+          role="separator"
+          aria-label="Resize input"
+          aria-orientation="horizontal"
+          tabindex="0"
+        ></div>
+        <section class="panel output" aria-label="Output">
+          <div class="bar">
+            <h2><i data-icon="terminal"></i>output.txt</h2>
+            <div class="tools">
+              <button class="icon" data-copy="output" aria-label="Copy output">
+                <i data-icon="copy"></i>
+              </button>
+              <button class="icon" data-download="output" aria-label="Download output.txt">
+                <i data-icon="download"></i>
+              </button>
+              <button class="icon" id="clear-output" aria-label="Clear output">
+                <i data-icon="trash-2"></i>
+              </button>
+            </div>
+          </div>
+          <div class="results" aria-live="polite">
+            <div class="empty">
+              <canvas id="sleeper" width="64" height="35" aria-hidden="true"></canvas>
+              <span>Run your code to see output</span>
+            </div>
+            <div class="busy" hidden>
+              <span class="spinner"></span><span id="phase">Loading compiler</span>
+              <small id="load-info"></small>
+            </div>
+            <div class="result" hidden>
+              <div class="summary"><span id="outcome"></span><span id="time"></span></div>
+              <div class="logs" tabindex="0">
+                <pre id="stdout"></pre>
+                <pre id="stderr"></pre>
+                <button id="jump" hidden></button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <dialog id="settings">
+      <div class="dialog-heading">
+        <h3>Settings</h3>
+        <button class="icon" data-close aria-label="Close settings"><i data-icon="x"></i></button>
+      </div>
+      <label
+        >Font size
+        <span class="stepper"
+          ><button class="icon" id="smaller" aria-label="Decrease font size">
+            <i data-icon="minus"></i></button
+          ><span id="size"></span
+          ><button class="icon" id="larger" aria-label="Increase font size">
+            <i data-icon="plus"></i></button></span
+      ></label>
+      <label
+        >Font weight
+        <select id="weight">
+          <option value="450">Regular</option>
+          <option value="600">Semi-bold</option>
+          <option value="700">Bold</option>
+        </select></label
+      >
+      <label
+        >Indentation
+        <select id="indent">
+          <option value="2">2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="8">8 spaces</option>
+        </select></label
+      >
+      <label>Wrap lines <input id="wrap" type="checkbox" /></label>
+      <label>Pixel art <input id="art" type="checkbox" /></label>
+      <button class="secondary" id="open-source"><i data-icon="folder-open"></i> Open C++ file</button>
+      <input hidden id="source-file" type="file" accept=".cc,.cpp,.cxx,.txt" />
+      <p>Code and inputs are saved in this browser. Clang 22 runs locally using WebAssembly.</p>
+    </dialog>
+    <dialog id="shortcuts">
+      <div class="dialog-heading">
+        <h3>Keyboard shortcuts</h3>
+        <button class="icon" data-close aria-label="Close shortcuts"><i data-icon="x"></i></button>
+      </div>
+      <div class="key-row">Run or stop <kbd>Ctrl + Enter</kbd></div>
+      <div class="key-row">Download code <kbd>Ctrl + S</kbd></div>
+      <div class="key-row">Format code <kbd>Alt + Shift + F</kbd></div>
+      <div class="key-row">Find and replace <kbd>Ctrl + F</kbd></div>
+      <div class="key-row">Toggle comment <kbd>Ctrl + /</kbd></div>
+      <div class="key-row">Indent selection <kbd>Tab</kbd></div>
+      <div class="key-row">Unindent selection <kbd>Shift + Tab</kbd></div>
+      <div class="key-row">Exit focus mode <kbd>Esc</kbd></div>
+      <p>On macOS, use ⌘ in place of Ctrl.</p>
+    </dialog>
+    <dialog id="file-dialog">
+      <form>
+        <div class="dialog-heading">
+          <h3>New file</h3>
+          <button type="button" class="icon" data-close aria-label="Close"><i data-icon="x"></i></button>
+        </div>
+        <input
+          id="filename"
+          required
+          maxlength="54"
+          aria-label="C++ file name"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p id="file-hint">Each tab runs separately with its own input and output.</p>
+        <button type="submit" class="primary">Create file</button>
+      </form>
+    </dialog>
+    <dialog id="remove">
+      <div class="dialog-heading">
+        <h3>Close file?</h3>
+        <button class="icon" data-close aria-label="Cancel"><i data-icon="x"></i></button>
+      </div>
+      <p></p>
+      <div class="row">
+        <button class="secondary" data-close>Cancel</button
+        ><button class="primary" id="confirm-close">Close file</button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+public/clang-*/
+public/licenses/
+.vercel/
+.env*
+*.log
+.DS_Store
